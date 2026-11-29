@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { site } from '../site';
 
@@ -33,6 +34,8 @@ const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
 		<title>{fullTitle}</title>
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
+		<!-- Preload only the upright font, which every page uses; italics load when needed. -->
+		<Font cssVariable="--font-mono" preload={[{ style: 'normal' }]} />
 
 		<meta name="color-scheme" content="light dark" />
 		<meta name="theme-color" content="#fdfdfb" media="(prefers-color-scheme: light)" />

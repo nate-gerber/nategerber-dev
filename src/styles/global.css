@@ -7,10 +7,10 @@
 :root {
 	color-scheme: light dark;
 
-	/* Fonts already on the reader's device, so nothing to download and no flash of
-	   unstyled text. Iowan Old Style (Apple), Charter/Sitka (others), then any serif. */
-	--font-body: 'Iowan Old Style', Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
-	--font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	/* JetBrains Mono, set up in astro.config.mjs. One font for everything;
+	   the hierarchy comes from size, weight and color instead. */
+	--font-body: var(--font-mono); /* fallbacks are included in this variable */
+	--font-ui: var(--font-body);
 
 	/* Light theme. Off-white and near-black are softer than pure #fff/#000.
 	   Every text color here passes WCAG AA contrast (4.5:1) on --bg. */
@@ -21,7 +21,9 @@
 	--visited: #6a3d9a;
 	--rule: #e3e1da;
 
-	--measure: 36rem; /* main column width: about 65–70 characters per line */
+	/* Main column width. Every monospace character is the same width (1ch),
+	   so this is exactly 68 characters per line. */
+	--measure: 68ch;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -42,15 +44,16 @@
 }
 
 html {
-	/* 112.5% = 18px by default, but still follows the reader's own font-size setting. */
-	font-size: 112.5%;
+	/* Monospace looks larger than other fonts at the same size, so 100% (16px)
+	   reads like 18px of a serif. It still follows the reader's own font-size setting. */
+	font-size: 100%;
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 }
 
 @media (max-width: 30rem) {
 	html {
-		font-size: 106.25%; /* 17px on phones */
+		font-size: 93.75%; /* 15px on phones, so lines aren't too short */
 	}
 }
 
@@ -59,9 +62,11 @@ body {
 	background: var(--bg);
 	color: var(--text);
 	font-family: var(--font-body);
-	line-height: 1.55;
-	font-kerning: normal;
-	text-rendering: optimizeLegibility;
+	/* Monospace needs more space between lines than proportional text. */
+	line-height: 1.7;
+	/* JetBrains Mono joins characters like -> and != into one symbol. Good for code,
+	   distracting in sentences, so that's turned off. */
+	font-variant-ligatures: no-contextual;
 }
 
 .wrap {
@@ -76,18 +81,19 @@ body {
 h1,
 h2,
 h3 {
-	line-height: 1.2;
-	font-weight: 600;
+	line-height: 1.3;
+	font-weight: 700;
+	letter-spacing: -0.01em;
 	text-wrap: balance; /* avoids a lone word on a heading's last line */
 }
 
 h1 {
-	font-size: 1.6rem;
+	font-size: 1.4rem; /* big monospace headings look heavy; keep the steps small */
 	margin: 0 0 0.75em;
 }
 
 h2 {
-	font-size: 1.2rem;
+	font-size: 1.1rem;
 	margin: 2.5em 0 0.6em;
 }
 
@@ -177,11 +183,11 @@ a:hover {
 	gap: 0.25rem 1.5rem;
 	margin-bottom: 3rem;
 	font-family: var(--font-ui);
-	font-size: 0.85rem;
+	font-size: 0.9rem;
 }
 
 .site-header .name {
-	font-weight: 600;
+	font-weight: 700;
 	color: var(--text);
 	text-decoration: none;
 }
@@ -229,14 +235,13 @@ a:hover {
 .entries .meta {
 	display: block;
 	font-family: var(--font-ui);
-	font-size: 0.78rem;
+	font-size: 0.82rem;
 	color: var(--muted);
-	font-variant-numeric: tabular-nums;
 	margin-bottom: 0.15em;
 }
 
 .entries .title {
-	font-weight: 600;
+	font-weight: 700;
 }
 
 .entries p {
