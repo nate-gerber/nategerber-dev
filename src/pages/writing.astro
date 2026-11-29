@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const pieces = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+const label = { satire: 'Satire', article: 'Article', 'stand-up': 'Stand-up' };
+---
+
+<Layout title="Writing" description="TODO: one sentence about Nate's writing and comedy.">
+	<h1>Writing and comedy</h1>
+	<!-- TODO: a line about what you write. -->
+	<p>TODO: a line about what I write.</p>
+
+	{
+		pieces.length === 0 ? (
+			<p class="muted">Pieces coming soon.</p>
+		) : (
+			<ol class="entries">
+				{pieces.map(({ data }) => (
+					<li>
+						<span class="meta">
+							{label[data.kind]}
+							{data.outlet && <> · {data.outlet}</>} ·{' '}
+							<time datetime={data.date.toISOString().slice(0, 10)}>{fmt.format(data.date)}</time>
+						</span>
+						{data.url ? (
+							<a class="title" href={data.url}>{data.title}</a>
+						) : (
+							<span class="title">{data.title}</span>
+						)}
+						{data.note && <p>{data.note}</p>}
+					</li>
+				))}
+			</ol>
+		)
+	}
+</Layout>
