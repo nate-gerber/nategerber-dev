@@ -1,0 +1,281 @@
+/*
+  nategerber.dev — base styles.
+  Plain on purpose: one column, readable text, real links.
+  Colors and fonts are variables, so changing the look happens here.
+*/
+
+:root {
+	color-scheme: light dark;
+
+	/* Fonts already on the reader's device, so nothing to download and no flash of
+	   unstyled text. Iowan Old Style (Apple), Charter/Sitka (others), then any serif. */
+	--font-body: 'Iowan Old Style', Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
+	--font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+	/* Light theme. Off-white and near-black are softer than pure #fff/#000.
+	   Every text color here passes WCAG AA contrast (4.5:1) on --bg. */
+	--bg: #fdfdfb;
+	--text: #1b1b1a;
+	--muted: #5c5b57;
+	--link: #1d4fb3;
+	--visited: #6a3d9a;
+	--rule: #e3e1da;
+
+	--measure: 36rem; /* main column width: about 65–70 characters per line */
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #151514;
+		--text: #e8e6e1;
+		--muted: #a3a19a;
+		--link: #93b4ff;
+		--visited: #c7a8f0;
+		--rule: #34332f;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	/* 112.5% = 18px by default, but still follows the reader's own font-size setting. */
+	font-size: 112.5%;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+@media (max-width: 30rem) {
+	html {
+		font-size: 106.25%; /* 17px on phones */
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-body);
+	line-height: 1.55;
+	font-kerning: normal;
+	text-rendering: optimizeLegibility;
+}
+
+.wrap {
+	max-width: var(--measure);
+	margin-inline: auto;
+	/* Side padding never touches the screen edge, and respects phone notches. */
+	padding: 2.5rem max(1.25rem, env(safe-area-inset-right)) 4rem max(1.25rem, env(safe-area-inset-left));
+}
+
+/* ---------- Text ---------- */
+
+h1,
+h2,
+h3 {
+	line-height: 1.2;
+	font-weight: 600;
+	text-wrap: balance; /* avoids a lone word on a heading's last line */
+}
+
+h1 {
+	font-size: 1.6rem;
+	margin: 0 0 0.75em;
+}
+
+h2 {
+	font-size: 1.2rem;
+	margin: 2.5em 0 0.6em;
+}
+
+h3 {
+	font-size: 1rem;
+	margin: 1.75em 0 0.4em;
+}
+
+p,
+ul,
+ol {
+	margin: 0 0 1em;
+}
+
+p,
+li {
+	text-wrap: pretty; /* avoids one-word last lines in paragraphs */
+}
+
+small,
+.muted {
+	color: var(--muted);
+}
+
+hr {
+	border: 0;
+	border-top: 1px solid var(--rule);
+	margin: 2.5rem 0;
+}
+
+img,
+video,
+iframe {
+	max-width: 100%;
+	height: auto;
+}
+
+::selection {
+	background: color-mix(in srgb, var(--link) 25%, transparent);
+}
+
+/* ---------- Links ---------- */
+
+a {
+	color: var(--link);
+	/* Underlines stay: color alone can't be seen by colorblind readers. */
+	text-decoration-line: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+}
+
+a:visited {
+	color: var(--visited);
+}
+
+a:hover {
+	text-decoration-thickness: 2px;
+}
+
+/* A clear outline for keyboard users; mouse clicks don't show it. */
+:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+
+/* ---------- Header and nav ---------- */
+
+.skip-link {
+	position: absolute;
+	left: 1rem;
+	top: -3rem;
+	padding: 0.5rem 0.75rem;
+	background: var(--bg);
+	border: 1px solid var(--rule);
+}
+
+.skip-link:focus {
+	top: 1rem;
+}
+
+.site-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.25rem 1.5rem;
+	margin-bottom: 3rem;
+	font-family: var(--font-ui);
+	font-size: 0.85rem;
+}
+
+.site-header .name {
+	font-weight: 600;
+	color: var(--text);
+	text-decoration: none;
+}
+
+.site-header ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.1rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* Taller hit area on touch screens without changing how it looks. */
+.site-header a {
+	display: inline-block;
+	padding-block: 0.4rem;
+}
+
+.site-header ul a,
+.site-header ul a:visited {
+	color: var(--muted);
+	text-decoration: none;
+}
+
+.site-header ul a:hover,
+.site-header ul a[aria-current='page'] {
+	color: var(--text);
+	text-decoration: underline;
+	text-underline-offset: 0.3em;
+}
+
+/* ---------- Lists of things (events, writing) ---------- */
+
+.entries {
+	list-style: none;
+	padding: 0;
+	margin: 0 0 1.5em;
+}
+
+.entries > li {
+	margin-bottom: 1.6em;
+}
+
+.entries .meta {
+	display: block;
+	font-family: var(--font-ui);
+	font-size: 0.78rem;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+	margin-bottom: 0.15em;
+}
+
+.entries .title {
+	font-weight: 600;
+}
+
+.entries p {
+	margin: 0.2em 0 0;
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+	margin-top: 4rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--rule);
+	font-family: var(--font-ui);
+	font-size: 0.8rem;
+	color: var(--muted);
+}
+
+.site-footer a,
+.site-footer a:visited {
+	color: inherit;
+}
+
+/* ---------- Print ---------- */
+
+@media print {
+	.site-header ul,
+	.skip-link {
+		display: none;
+	}
+
+	body {
+		background: #fff;
+		color: #000;
+	}
+
+	/* Print the address after each outside link, since paper can't be clicked. */
+	main a[href^='http']::after {
+		content: ' (' attr(href) ')';
+		font-size: 0.8em;
+		color: #555;
+	}
+}

@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../site';
+
+interface Props {
+	/** "upcoming" for the home page; "all" adds a Past section. */
+	show?: 'upcoming' | 'all';
+}
+const { show = 'all' } = Astro.props;
+
+// Dates are plain days stored as midnight UTC, so they are formatted in UTC.
+// Formatting them in New York time would show the day before.
+const day = (d: Date) => d.toISOString().slice(0, 10);
+const fmt = new Intl.DateTimeFormat('en-US', {
+	timeZone: 'UTC',
+	weekday: 'short',
+	month: 'long',
+	day: 'numeric',
+	year: 'numeric',
+});
+const fmtShort = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric' });
+
+// "Today" where the events happen, as YYYY-MM-DD.
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: site.timeZone }).format(new Date());
+
+const events = (await getCollection('events'))
+	.map((e) => ({ ...e.data, id: e.id, end: day(e.data.endDate ?? e.data.date) }))
+	.sort((a, b) => a.date.valueOf() - b.date.valueOf());
+
+const upcoming = events.filter((e) => e.end >= today);
+const past = events.filter((e) => e.end < today).reverse();
+
+const when = (e: (typeof events)[number]) =>
+	e.endDate ? `${fmtShort.format(e.date)} – ${fmt.format(e.endDate)}` : fmt.format(e.date);
+---
+
+<div data-events data-tz={site.timeZone}>
+	<ol class="entries" data-list="upcoming">
+		{
+			upcoming.map((e) => (
+				<li data-end={e.end}>
+					<span class="meta">
+						<time datetime={day(e.date)}>{when(e)}</time>
+						{e.time && <> · {e.time}</>}
+						{e.place && <> · {e.place}</>}
+					</span>
+					{e.url ? <a class="title" href={e.url}>{e.title}</a> : <span class="title">{e.title}</span>}
+					<p>{e.summary}</p>
+					{e.role && <p class="muted">{e.role}</p>}
+				</li>
+			))
+		}
+	</ol>
+	<p class="muted" data-empty hidden={upcoming.length > 0}>Nothing scheduled right now.</p>
+
+	{
+		show === 'all' && (
+			<section data-past hidden={past.length === 0}>
+				<h2>Past</h2>
+				<ol class="entries" data-list="past">
+					{past.map((e) => (
+						<li>
+							<span class="meta">
+								<time datetime={day(e.date)}>{when(e)}</time>
+								{e.place && <> · {e.place}</>}
+							</span>
+							{e.url ? <a class="title" href={e.url}>{e.title}</a> : <span class="title">{e.title}</span>}
+							<p>{e.results ?? e.summary}</p>
+							{e.role && <p class="muted">{e.role}</p>}
+						</li>
+					))}
+				</ol>
+			</section>
+		)
+	}
+</div>
+
+<script>
+	// The site is built ahead of time, so "upcoming" is only as fresh as the last deploy.
+	// This moves events that have ended since then, using today's date where they happen.
+	for (const root of document.querySelectorAll<HTMLElement>('[data-events]')) {
+		const today = new Intl.DateTimeFormat('en-CA', { timeZone: root.dataset.tz }).format(new Date());
+		const upcoming = root.querySelector('[data-list="upcoming"]')!;
+		const past = root.querySelector('[data-list="past"]');
+
+		for (const li of upcoming.querySelectorAll<HTMLElement>('li[data-end]')) {
+			if (li.dataset.end! < today) {
+				if (past) {
+					past.prepend(li); // newest past event first
+					past.closest<HTMLElement>('[data-past]')!.hidden = false;
+				} else {
+					li.remove();
+				}
+			}
+		}
+		root.querySelector<HTMLElement>('[data-empty]')!.hidden = upcoming.children.length > 0;
+	}
+</script>
